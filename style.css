@@ -1,0 +1,389 @@
+/* ==========================================================================
+   FLAG QUEST — Global Stylesheet
+   Duolingo-inspired design system for a kids geography PWA
+   Mobile-first | Vanilla CSS | GitHub Pages ready
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. CSS VARIABLES (Design Tokens)
+   ========================================================================== */
+
+:root {
+  /* ---------- Brand Colors ---------- */
+  --color-success:        #58CC02;   /* Duolingo Green — correct answers, XP */
+  --color-success-dark:   #46A302;   /* Bottom shadow for "pressable" feel */
+  --color-success-light:  #D7FFB8;   /* Soft success backgrounds */
+
+  --color-error:          #FF4B4B;   /* Wrong answer red */
+  --color-error-dark:     #CC3B3B;
+  --color-error-light:    #FFD9D9;
+
+  --color-action:         #1CB0F6;   /* Sky Blue — primary CTA */
+  --color-action-dark:    #1899D6;
+  --color-action-light:   #DDF4FF;
+
+  --color-gold:           #FFC800;   /* XP / stars / stamps */
+  --color-gold-dark:      #E5A700;
+
+  --color-purple:         #CE82FF;   /* Streaks / special badges */
+  --color-purple-dark:    #A560E8;
+
+  /* ---------- Neutral Palette ---------- */
+  --color-bg:             #F7F7F7;   /* App background */
+  --color-bg-soft:        #FFFFFF;   /* Card backgrounds */
+  --color-bg-locked:      #E5E5E5;   /* Locked level fill */
+
+  --color-text:           #3C3C3C;   /* Primary text */
+  --color-text-soft:      #777777;   /* Secondary / labels */
+  --color-text-muted:     #AFAFAF;   /* Disabled / locked */
+  --color-text-inverse:   #FFFFFF;
+
+  --color-border:         #E5E5E5;
+  --color-border-strong:  #D1D1D1;
+
+  /* ---------- Gradients ---------- */
+  --gradient-sky:        linear-gradient(180deg, #DDF4FF 0%, #FFFFFF 100%);
+  --gradient-success:    linear-gradient(180deg, #6FE013 0%, #58CC02 100%);
+  --gradient-celebrate:  linear-gradient(135deg, #FFD93D 0%, #FF6B9D 50%, #6BCB77 100%);
+
+  /* ---------- Typography ---------- */
+  --font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI Rounded',
+                 'SF Pro Rounded', system-ui, 'Helvetica Neue', sans-serif;
+
+  --font-size-xs:    12px;
+  --font-size-sm:    14px;
+  --font-size-base:  16px;
+  --font-size-md:    18px;
+  --font-size-lg:    22px;
+  --font-size-xl:    28px;
+  --font-size-2xl:   36px;
+  --font-size-hero:  48px;
+
+  --font-weight-normal: 500;
+  --font-weight-bold:   700;
+  --font-weight-black:  900;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---------- Radius (rounded = friendly) ---------- */
+  --radius-sm:    8px;
+  --radius-md:    12px;
+  --radius-lg:    16px;
+  --radius-xl:    20px;
+  --radius-2xl:   28px;
+  --radius-pill:  999px;
+  --radius-full:  50%;
+
+  /* ---------- Shadows ---------- */
+  --shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md:   0 4px 8px rgba(0, 0, 0, 0.08);
+  --shadow-lg:   0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-card: 0 2px 0 rgba(0, 0, 0, 0.08);  /* Duolingo flat-bottom shadow */
+
+  /* "Pressable" 3D button shadow — the Duolingo signature look */
+  --shadow-btn-success: 0 4px 0 var(--color-success-dark);
+  --shadow-btn-action:  0 4px 0 var(--color-action-dark);
+  --shadow-btn-error:   0 4px 0 var(--color-error-dark);
+  --shadow-btn-gold:    0 4px 0 var(--color-gold-dark);
+
+  /* ---------- Layout ---------- */
+  --max-width-app: 480px;            /* Centered desktop frame */
+  --nav-height:    72px;
+  --header-height: 64px;
+
+  /* iOS safe area helpers (notch + home indicator) */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---------- Transitions ---------- */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);   /* Springy pop */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+
+  --duration-fast:   150ms;
+  --duration-normal: 250ms;
+  --duration-slow:   400ms;
+
+  /* ---------- Z-index scale ---------- */
+  --z-nav:      100;
+  --z-modal:    200;
+  --z-confetti: 300;
+  --z-toast:    400;
+}
+
+
+/* ==========================================================================
+   2. GLOBAL RESET & BASE STYLES
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent; /* Kill blue tap flash on iOS */
+}
+
+html {
+  /* Lock font scaling so kid-zoom doesn't break the layout */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+
+  /* Prevent overscroll bounce showing white on iOS */
+  overscroll-behavior-y: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  /* Disable text selection — feels more like a native app */
+  -webkit-user-select: none;
+  user-select: none;
+
+  /* Smoother fonts on all platforms */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* App container — centers everything on desktop, full-bleed on mobile */
+#app {
+  max-width: var(--max-width-app);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--color-bg);
+  position: relative;
+  /* Reserve space for fixed bottom nav */
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom));
+}
+
+/* Headings */
+h1, h2, h3, h4 {
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+h4 { font-size: var(--font-size-md); }
+
+/* Buttons (base) — actual button styles go in components.css */
+button {
+  font-family: inherit;
+  font-weight: var(--font-weight-bold);
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Images shouldn't be draggable in a kid app */
+img {
+  max-width: 100%;
+  display: block;
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* Hide scrollbars (still scrollable) — cleaner kid UI */
+::-webkit-scrollbar {
+  width: 0;
+  background: transparent;
+}
+
+
+/* ==========================================================================
+   3. UTILITY CLASSES
+   ========================================================================== */
+
+/* SPA navigation: toggle screens via .hidden / .visible */
+.hidden  { display: none !important; }
+.visible { display: block; }
+
+.flex          { display: flex; }
+.flex-center   { display: flex; align-items: center; justify-content: center; }
+.flex-col      { display: flex; flex-direction: column; }
+.text-center   { text-align: center; }
+
+
+/* ==========================================================================
+   4. KEYFRAME ANIMATIONS
+   These are the "feel" of the app. Reusable via animation classes below.
+   ========================================================================== */
+
+/* ---------- Bounce: for celebrations & unlocks ---------- */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  25%      { transform: translateY(-12px); }
+  50%      { transform: translateY(0); }
+  75%      { transform: translateY(-6px); }
+}
+
+/* ---------- Shake: for wrong answers ---------- */
+@keyframes shake {
+  0%, 100%       { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+  20%, 40%, 60%, 80%      { transform: translateX(8px); }
+}
+
+/* ---------- Scale pop: for taps & button presses ---------- */
+@keyframes scalePop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Pulse: for the "current level" indicator ---------- */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(28, 176, 246, 0.5);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 16px rgba(28, 176, 246, 0);
+  }
+}
+
+/* ---------- Fade in: for screen transitions ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Fade out ---------- */
+@keyframes fadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-8px); }
+}
+
+/* ---------- Slide up: for modals ---------- */
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ---------- Stamp unlock: passport collection moment ---------- */
+@keyframes stampUnlock {
+  0%   { transform: scale(0)   rotate(-45deg); opacity: 0; }
+  60%  { transform: scale(1.2) rotate(8deg);   opacity: 1; }
+  100% { transform: scale(1)   rotate(0);      opacity: 1; }
+}
+
+/* ---------- XP gain: number counts/floats up ---------- */
+@keyframes xpGain {
+  0%   { transform: translateY(0)    scale(0.8); opacity: 0; }
+  20%  { transform: translateY(-10px) scale(1.2); opacity: 1; }
+  80%  { transform: translateY(-30px) scale(1);   opacity: 1; }
+  100% { transform: translateY(-60px) scale(0.9); opacity: 0; }
+}
+
+/* ---------- Confetti fall: celebration burst ---------- */
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-100vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Glow: collected stamps & badges ---------- */
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 8px  rgba(255, 200, 0, 0.4); }
+  50%      { box-shadow: 0 0 20px rgba(255, 200, 0, 0.8); }
+}
+
+/* ---------- Progress bar fill ---------- */
+@keyframes fillBar {
+  from { width: 0%; }
+  to   { width: var(--fill-target, 100%); }
+}
+
+
+/* ==========================================================================
+   5. ANIMATION UTILITY CLASSES
+   Apply these via JS to trigger feedback. Each forces a reflow-free replay
+   when the class is removed and re-added.
+   ========================================================================== */
+
+.animate-bounce   { animation: bounce    600ms var(--ease-bounce); }
+.animate-shake    { animation: shake     500ms ease-in-out; }
+.animate-pop      { animation: scalePop  300ms var(--ease-bounce); }
+.animate-pulse    { animation: pulse    1800ms ease-in-out infinite; }
+.animate-fade-in  { animation: fadeIn    var(--duration-normal) var(--ease-out); }
+.animate-fade-out { animation: fadeOut   var(--duration-normal) var(--ease-out); }
+.animate-slide-up { animation: slideUp   var(--duration-slow)   var(--ease-bounce); }
+.animate-unlock   { animation: stampUnlock 700ms var(--ease-bounce); }
+.animate-xp       { animation: xpGain   1200ms var(--ease-out); }
+.animate-glow     { animation: glow     2000ms ease-in-out infinite; }
+
+
+/* ==========================================================================
+   6. CONFETTI CONTAINER (JS injects pieces)
+   ========================================================================== */
+
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-confetti);
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -20px;
+  border-radius: 2px;
+  animation: confettiFall 3s linear forwards;
+}
+
+/* JS picks one of these per piece for variety */
+.confetti-piece.c1 { background: var(--color-success); }
+.confetti-piece.c2 { background: var(--color-action); }
+.confetti-piece.c3 { background: var(--color-gold); }
+.confetti-piece.c4 { background: var(--color-purple); }
+.confetti-piece.c5 { background: var(--color-error); }
+
+
+/* ==========================================================================
+   7. ACCESSIBILITY: respect reduced motion
+   Important for kids who get motion sick — and required for App Store / PWA
+   guidelines.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport-fit=cover lets the app extend into iPhone notch/home-indicator zones,
+       which is required for the safe-area-inset-* CSS we use in style.css -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#58CC02" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Flag Quest" />
+
+  <title>Flag Quest</title>
+
+  <!-- Nunito: rounded sans-serif specified in Claude.md.
+       Loaded from Google Fonts since CDNs are allowed by project rules. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- ==========================================================================
+       Inline styles for the bottom nav ONLY.
+       Per your Claude.md, components should be reusable — but this is the
+       navigation chrome that lives outside any single screen, so it stays
+       with the SPA shell. Move to components.css later if preferred.
+       ========================================================================== -->
+  <style>
+    /* Screen containers: full-bleed within the centered #app frame */
+    .screen {
+      min-height: calc(100vh - var(--nav-height) - var(--safe-bottom));
+      min-height: calc(100dvh - var(--nav-height) - var(--safe-bottom));
+      padding: var(--space-4);
+      animation: fadeIn var(--duration-normal) var(--ease-out);
+    }
+
+    /* ---------- Bottom Navigation ---------- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--max-width-app);
+
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom); /* iPhone home-indicator clearance */
+
+      /* Glassmorphism per prompt #5: soft blur background */
+      background: rgba(255, 255, 255, 0.85);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--color-border);
+
+      z-index: var(--z-nav);
+    }
+
+    .nav-tab {
+      flex: 1;
+      height: var(--nav-height);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+
+      /* Big touch targets — Claude.md requirement */
+      min-width: 64px;
+      padding: var(--space-2);
+
+      color: var(--color-text-soft);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+
+      transition: color var(--duration-fast) var(--ease-out),
+                  transform var(--duration-fast) var(--ease-bounce);
+    }
+
+    .nav-tab .nav-icon {
+      font-size: 26px;          /* Large icons per prompt #5 */
+      line-height: 1;
+      transition: transform var(--duration-fast) var(--ease-bounce);
+    }
+
+    .nav-tab .nav-label {
+      letter-spacing: 0.02em;
+    }
+
+    /* Active tab: highlight + lift the icon */
+    .nav-tab.active {
+      color: var(--color-action);
+    }
+    .nav-tab.active .nav-icon {
+      transform: translateY(-2px) scale(1.15);
+    }
+
+    /* Tap feedback — uses the .animate-pop class from style.css implicitly,
+       but we add a quick :active state too so the press feels physical */
+    .nav-tab:active .nav-icon {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+
+<body>
+  <!--
+    SPA root. style.css already centers this and reserves room for bottom nav.
+    Screens are toggled by adding/removing the .hidden class — never reload.
+  -->
+  <div id="app">
+
+    <!-- ============== HOME SCREEN (Levels map hub) ============== -->
+    <section id="home-screen" class="screen visible">
+      <!-- Empty container — populated later -->
+    </section>
+
+    <!-- ============== QUIZ SCREEN (Flag challenge) ============== -->
+    <section id="quiz-screen" class="screen hidden">
+      <!-- Empty container — populated later -->
+    </section>
+
+    <!-- ============== PASSPORT SCREEN (Stamp collection) ============== -->
+    <section id="passport-screen" class="screen hidden">
+      <!-- Empty container — populated later -->
+    </section>
+
+    <!-- ============== BOTTOM NAVIGATION ============== -->
+    <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+      <button
+        class="nav-tab active"
+        data-target="home-screen"
+        role="tab"
+        aria-selected="true"
+        aria-controls="home-screen"
+      >
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+
+      <button
+        class="nav-tab"
+        data-target="quiz-screen"
+        role="tab"
+        aria-selected="false"
+        aria-controls="quiz-screen"
+      >
+        <span class="nav-icon" aria-hidden="true">🎮</span>
+        <span class="nav-label">Play</span>
+      </button>
+
+      <button
+        class="nav-tab"
+        data-target="passport-screen"
+        role="tab"
+        aria-selected="false"
+        aria-controls="passport-screen"
+      >
+        <span class="nav-icon" aria-hidden="true">🛂</span>
+        <span class="nav-label">Passport</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==========================================================================
+       Module Scripts
+       Order matters: dependencies must load before dependents.
+         game.js          → defines window.Game (required by everything)
+         quiz-data.js     → defines window.QuizData (required by quiz, passport, level-complete)
+         level-complete.js → defines window.LevelComplete (required by quiz)
+         quiz.js          → defines window.QuizScreen (uses LevelComplete)
+         passport.js      → defines window.PassportScreen
+         home.js          → defines window.HomeScreen (uses navigate from below)
+       ========================================================================== -->
+  <script src="game.js"></script>
+  <script src="quiz-data.js"></script>
+  <script src="level-complete.js"></script>
+  <script src="quiz.js"></script>
+  <script src="passport.js"></script>
+  <script src="home.js"></script>
+
+  <!-- ==========================================================================
+       Navigation Logic (Prompt #5)
+       SPA-style: toggle .hidden / .visible — never reload.
+       Lives inline for now since it's tightly coupled to the shell.
+       Move to app.js once you start adding game logic.
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const tabs    = document.querySelectorAll('.nav-tab');
+      const screens = document.querySelectorAll('.screen');
+
+      /**
+       * Switch to a screen by ID.
+       * Exposed on window so other scripts (quiz logic, level select, etc.)
+       * can call e.g. window.navigate('quiz-screen') programmatically.
+       */
+      function navigate(targetId) {
+        // 1. Toggle screens
+        screens.forEach(screen => {
+          const isTarget = screen.id === targetId;
+          screen.classList.toggle('hidden',  !isTarget);
+          screen.classList.toggle('visible',  isTarget);
+
+          // Re-trigger fadeIn animation each time the screen reappears.
+          // Removing + re-adding the class alone isn't enough — browsers
+          // skip the replay unless we force a reflow between toggles.
+          if (isTarget) {
+            screen.style.animation = 'none';
+            void screen.offsetWidth;          // forced reflow
+            screen.style.animation = '';
+          }
+        });
+
+        // 2. Update tab states (visual + ARIA)
+        tabs.forEach(tab => {
+          const isActive = tab.dataset.target === targetId;
+          tab.classList.toggle('active', isActive);
+          tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+          // Bouncy tap feedback on the newly active icon
+          if (isActive) {
+            const icon = tab.querySelector('.nav-icon');
+            icon.classList.remove('animate-pop');
+            void icon.offsetWidth;
+            icon.classList.add('animate-pop');
+          }
+        });
+      }
+
+      // Wire up tap handlers
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => navigate(tab.dataset.target));
+      });
+
+      // Expose navigation for game scripts (e.g. "Next Level" → home-screen)
+      window.navigate = navigate;
+    })();
+  </script>
+</body>
+</html>
